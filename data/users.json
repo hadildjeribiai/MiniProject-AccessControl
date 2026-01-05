@@ -1,0 +1,5 @@
+[
+  { "username": "alice", "department": "IT" },
+  { "username": "bob", "department": "Clinic" },
+  { "username": "eve", "department": "IT" }
+]
