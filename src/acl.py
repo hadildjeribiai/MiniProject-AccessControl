@@ -1,22 +1,21 @@
 # ACL — Access Control Lists
 
-documents = {
+# Permissions defined per resource, per user
+acl = {
     "report1": {
-        "acl": {
-            "alice": ["read", "write", "delete"],
-            "bob": ["read"]
-        }
+        "alice": ["read", "write"],
+        "bob": ["read"]
     },
     "report2": {
-        "acl": {
-            "bob": ["read", "write"],
-            "eve": ["read"]
-        }
+        "eve": ["read"],
+        "alice": ["read"]
     }
 }
 
-
 def check_acl(user: str, resource: str, action: str) -> bool:
-    """Check access based on ACL stored on each resource."""
-    perms = documents.get(resource, {}).get("acl", {})
-    return action in perms.get(user, [])
+    """Check access using resource-specific ACL tables."""
+    if resource not in acl:
+        return False
+
+    permissions = acl[resource].get(user, [])
+    return action in permissions

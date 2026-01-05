@@ -1,31 +1,38 @@
 # ABAC — Attribute Based Access Control
 
-users = {
-    "alice": {"department": "IT"},
-    "bob": {"department": "Clinic"},
-    "eve": {"department": "IT"}
-}
+# User attributes
+users = [
+    { "username": "alice", "department": "IT" },
+    { "username": "bob", "department": "Clinic" },
+    { "username": "eve", "department": "IT" }
+]
 
-documents = {
-    "report1": {"sensitivity": "confidential", "department": "IT"},
-    "report2": {"sensitivity": "normal", "department": "Clinic"}
-}
+# Convert to dictionary for fast lookup
+user_attributes = {u["username"]: u for u in users}
 
+# Resource attributes (example)
+resources = {
+    "report1": {"department": "IT"},
+    "report2": {"department": "Clinic"}
+}
 
 def check_abac(user: str, resource: str, action: str) -> bool:
-    """Check access based on attributes of user + resource."""
-    u = users.get(user)
-    d = documents.get(resource)
+    """
+    Access is granted if:
+      - user exists
+      - resource exists
+      - the user's department matches the resource department
+      - allowed actions are read or write
+    """
+    u = user_attributes.get(user)
+    r = resources.get(resource)
 
-    if not u or not d:
+    if not u or not r:
         return False
 
-    # Rule 1: confidential → same department AND read only
-    if d["sensitivity"] == "confidential":
-        return u["department"] == d["department"] and action == "read"
-
-    # Rule 2: normal → same department can read or write
-    if d["sensitivity"] == "normal":
-        return u["department"] == d["department"]
+    # Policy rule (example policy)
+    if u["department"] == r["department"]:
+        return action in ["read", "write"]
 
     return False
+
